@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Giỏ hàng - Bookstore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🛒 Giỏ hàng của bạn</h1>
+    <p>{% if item_count > 0 %}Bạn có {{ item_count }} sản phẩm trong giỏ hàng{% else %}Giỏ hàng trống{% endif %}</p>
+</div>
+
+{% if cart_items %}
+<div class="cart-container">
+    <div class="cart-header">
+        <h2>🛍️ Chi tiết giỏ hàng</h2>
+        <form method="POST" action="{% url 'clear_cart' %}" onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">🗑️ Xóa tất cả</button>
+        </form>
+    </div>
+    
+    <div class="cart-items">
+        {% for item in cart_items %}
+        <div class="cart-item">
+            <div class="cart-item-image">📖</div>
+            
+            <div class="cart-item-info">
+                <h4 class="cart-item-title">{{ item.book.title }}</h4>
+                <p class="cart-item-author">✍️ {{ item.book.author }}</p>
+                <p class="cart-item-price format-price">{{ item.book.price|floatformat:0 }}đ / cuốn</p>
+            </div>
+            
+            <div class="cart-item-quantity">
+                <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="decrease">
+                    <button type="submit" class="quantity-btn">−</button>
+                </form>
+                
+                <span class="quantity-value">{{ item.quantity }}</span>
+                
+                <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="increase">
+                    <button type="submit" class="quantity-btn" {% if item.quantity >= item.book.stock %}disabled style="opacity:0.5"{% endif %}>+</button>
+                </form>
+            </div>
+            
+            <div class="cart-item-subtotal">
+                <div class="label">Thành tiền</div>
+                <div class="value format-price">{{ item.subtotal|floatformat:0 }}đ</div>
+            </div>
+            
+            <div class="cart-item-remove">
+                <form method="POST" action="{% url 'remove_from_cart' item.id %}" onsubmit="return confirm('Xóa sản phẩm này khỏi giỏ hàng?');">
+                    {% csrf_token %}
+                    <button type="submit" title="Xóa khỏi giỏ">🗑️</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="cart-summary">
+        <div class="cart-summary-row">
+            <span>Số lượng sản phẩm:</span>
+            <span>{{ item_count }} sản phẩm</span>
+        </div>
+        <div class="cart-summary-row">
+            <span>Phí vận chuyển:</span>
+            <span style="color: #27ae60;">Miễn phí</span>
+        </div>
+        <div class="cart-summary-row total">
+            <span>Tổng cộng:</span>
+            <span class="value format-price">{{ total|floatformat:0 }}đ</span>
+        </div>
+        
+        <div class="cart-actions">
+            <a href="{% url 'book_list' %}" class="btn btn-outline">← Tiếp tục mua sắm</a>
+            <form method="POST" action="{% url 'checkout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">💳 Tiến hành thanh toán</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="cart-container">
+    <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h3>Giỏ hàng trống</h3>
+        <p>Bạn chưa thêm sản phẩm nào vào giỏ hàng</p>
+        <a href="{% url 'book_list' %}" class="btn">🛍️ Mua sắm ngay</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

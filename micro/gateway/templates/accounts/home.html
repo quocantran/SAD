@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ - Bookstore{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem;">📚 Chào mừng đến Bookstore!</h1>
+    <p style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;">
+        Xin chào <strong>{{ customer_name }}</strong>! Khám phá bộ sưu tập sách tuyệt vời của chúng tôi.
+    </p>
+    
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3 style="margin-bottom: 1rem;">🎯 Bắt đầu mua sắm</h3>
+        <p style="margin-bottom: 1.5rem; color: #666;">
+            Duyệt qua danh mục sách phong phú và tìm những cuốn sách yêu thích của bạn.
+        </p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary" style="font-size: 1.1rem;">
+            📖 Xem danh sách sách
+        </a>
+    </div>
+    
+    <div class="grid grid-3" style="margin-top: 2rem;">
+        <div class="card text-center">
+            <h2 style="font-size: 2.5rem; color: #9b59b6;">📖</h2>
+            <h4>Đa dạng sách</h4>
+            <p style="color: #666;">Nhiều thể loại sách cho bạn lựa chọn</p>
+        </div>
+        <div class="card text-center">
+            <h2 style="font-size: 2.5rem; color: #27ae60;">🛒</h2>
+            <h4>Mua sắm dễ dàng</h4>
+            <p style="color: #666;">Thêm vào giỏ hàng chỉ với một click</p>
+        </div>
+        <div class="card text-center">
+            <h2 style="font-size: 2.5rem; color: #e74c3c;">💳</h2>
+            <h4>Thanh toán an toàn</h4>
+            <p style="color: #666;">Bảo mật thông tin của bạn</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

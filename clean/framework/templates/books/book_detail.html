@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - Bookstore{% endblock %}
+
+{% block content %}
+<div class="book-detail">
+    <div class="book-detail-image">
+        📖
+    </div>
+    <div class="book-detail-info">
+        <h1>{{ book.title }}</h1>
+        <p class="author">Tác giả: {{ book.author }}</p>
+        <p class="price">{{ book.price|floatformat:0 }}đ</p>
+        <p class="stock">Tồn kho: {{ book.stock }} cuốn</p>
+        
+        {% if book.stock > 0 %}
+        <form method="POST" action="{% url 'add_to_cart' book.id %}">
+            {% csrf_token %}
+            <div class="quantity-input">
+                <label>Số lượng:</label>
+                <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}">
+            </div>
+            <input type="hidden" name="next" value="book_list">
+            <button type="submit" class="btn btn-success">🛒 Thêm vào giỏ hàng</button>
+        </form>
+        {% endif %}
+        
+        <a href="{% url 'book_list' %}" class="btn btn-outline">← Quay lại danh sách</a>
+    </div>
+</div>
+{% endblock %}

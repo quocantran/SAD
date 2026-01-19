@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ - Bookstore{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1>Chào mừng, {{ customer_name }}! 🎉</h1>
+    <p>Khám phá kho sách phong phú và thêm vào giỏ hàng của bạn</p>
+    <a href="{% url 'book_list' %}" class="btn btn-success" style="display: inline-flex; width: auto;">📚 Xem danh sách sách</a>
+</div>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="icon">📚</div>
+        <h3>Kho sách đa dạng</h3>
+        <p>Hàng nghìn đầu sách từ nhiều thể loại khác nhau</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="icon">🛒</div>
+        <h3>Giỏ hàng tiện lợi</h3>
+        <p>Lưu sách yêu thích và mua sắm dễ dàng</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="icon">🚚</div>
+        <h3>Giao hàng miễn phí</h3>
+        <p>Miễn phí vận chuyển cho mọi đơn hàng</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="icon">💳</div>
+        <h3>Thanh toán an toàn</h3>
+        <p>Nhiều phương thức thanh toán bảo mật</p>
+    </div>
+</div>
+{% endblock %}

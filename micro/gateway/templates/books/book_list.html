@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Danh sách sách - Bookstore{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1.5rem;">📖 Danh sách sách</h1>
+
+<!-- Search and Sort -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+            <label for="search">Tìm kiếm</label>
+            <input type="text" id="search" name="search" value="{{ search }}" placeholder="Nhập tên sách hoặc tác giả...">
+        </div>
+        <div class="form-group" style="min-width: 150px; margin-bottom: 0;">
+            <label for="sort">Sắp xếp theo</label>
+            <select id="sort" name="sort">
+                <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Tên sách</option>
+                <option value="author" {% if sort_by == 'author' %}selected{% endif %}>Tác giả</option>
+                <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Giá (thấp đến cao)</option>
+                <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Giá (cao đến thấp)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">🔍 Tìm</button>
+        {% if search %}
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Xóa bộ lọc</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Book List -->
+{% if books %}
+<div class="grid grid-3">
+    {% for book in books %}
+    <div class="card">
+        <h3 style="color: #9b59b6; margin-bottom: 0.5rem;">{{ book.title }}</h3>
+        <p style="color: #666; margin-bottom: 0.5rem;">✍️ {{ book.author }}</p>
+        <p style="font-size: 1.25rem; font-weight: bold; color: #27ae60; margin-bottom: 0.5rem;">
+            {{ book.price|floatformat:0 }} VNĐ
+        </p>
+        <p style="margin-bottom: 1rem;">
+            {% if book.stock > 0 %}
+                <span class="badge badge-success">Còn {{ book.stock }} cuốn</span>
+            {% else %}
+                <span class="badge badge-danger">Hết hàng</span>
+            {% endif %}
+        </p>
+        
+        {% if book.stock > 0 %}
+        <form method="post" action="{% url 'add_to_cart' book.id %}" style="display: flex; gap: 0.5rem;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="book_list">
+            <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" 
+                   style="width: 70px; padding: 0.4rem; border: 2px solid #ddd; border-radius: 5px;">
+            <button type="submit" class="btn btn-success btn-sm">🛒 Thêm vào giỏ</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center">
+    <p style="color: #666;">Không tìm thấy sách nào.</p>
+</div>
+{% endif %}
+{% endblock %}
