@@ -1,0 +1,64 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Thêm sách mới - Staff{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'staff:inventory_list' %}">Tồn kho</a></li>
+        <li class="breadcrumb-item active">Thêm sách mới</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Thêm sách mới vào kho</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="title" class="form-label">Tên sách *</label>
+                            <input type="text" class="form-control" id="title" name="title" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="author" class="form-label">Tác giả *</label>
+                            <input type="text" class="form-control" id="author" name="author" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="price" class="form-label">Giá (VNĐ) *</label>
+                            <input type="number" class="form-control" id="price" name="price" min="0" step="1000" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="quantity" class="form-label">Số lượng nhập</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="0" value="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="category_id" class="form-label">Danh mục</label>
+                            <select class="form-select" id="category_id" name="category_id">
+                                <option value="">-- Chọn danh mục --</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Thêm sách
+                    </button>
+                    <a href="{% url 'staff:inventory_list' %}" class="btn btn-secondary">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

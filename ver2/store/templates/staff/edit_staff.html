@@ -1,0 +1,70 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Chỉnh sửa nhân viên - Bookstore Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Chỉnh sửa nhân viên</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ staff.name }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="{{ staff.email }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu mới</label>
+                        <input type="password" class="form-control" id="password" name="password">
+                        <small class="text-muted">Để trống nếu không muốn thay đổi mật khẩu</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Vai trò</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="warehouse" {% if staff.role == 'warehouse' %}selected{% endif %}>
+                                Nhân viên kho
+                            </option>
+                            <option value="sales" {% if staff.role == 'sales' %}selected{% endif %}>
+                                Nhân viên bán hàng
+                            </option>
+                            <option value="admin" {% if staff.role == 'admin' %}selected{% endif %}>
+                                Admin
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="bi bi-info-circle"></i> 
+                            ID nhân viên: <strong>{{ staff.id }}</strong> | 
+                            Ngày tạo: <strong>{{ staff.created_at|date:"d/m/Y H:i" }}</strong>
+                        </small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg"></i> Cập nhật
+                        </button>
+                        <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

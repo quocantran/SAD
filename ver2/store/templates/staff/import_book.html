@@ -1,0 +1,59 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Nhập sách - Staff{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'staff:inventory_list' %}">Tồn kho</a></li>
+        <li class="breadcrumb-item active">Nhập sách</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-box-arrow-in-down"></i> Nhập sách vào kho</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>{{ book.title }}</h5>
+                        <p class="text-muted">Tác giả: {{ book.author }}</p>
+                        <p>Giá: <strong>{{ book.price|floatformat:0 }} VNĐ</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Tồn kho hiện tại</h6>
+                                <h2 class="{% if book.stock == 0 %}text-danger{% elif book.stock < 10 %}text-warning{% else %}text-success{% endif %}">
+                                    {{ book.stock }}
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row align-items-end">
+                        <div class="col-md-6">
+                            <label for="quantity" class="form-label">Số lượng nhập</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-down"></i> Nhập kho
+                            </button>
+                            <a href="{% url 'staff:inventory_list' %}" class="btn btn-secondary">Hủy</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

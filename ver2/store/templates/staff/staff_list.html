@@ -1,0 +1,112 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Quản lý nhân viên - Bookstore Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people"></i> Quản lý nhân viên</h2>
+    <a href="{% url 'staff:add_staff' %}" class="btn btn-success">
+        <i class="bi bi-person-plus"></i> Thêm nhân viên
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên nhân viên</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_members %}
+                    <tr>
+                        <td>{{ staff.id }}</td>
+                        <td>
+                            <strong>{{ staff.name }}</strong>
+                            {% if staff.id == request.session.staff_id %}
+                            <span class="badge bg-info">Bạn</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ staff.email }}</td>
+                        <td>
+                            {% if staff.role == 'admin' %}
+                            <span class="badge bg-danger">Admin</span>
+                            {% elif staff.role == 'warehouse' %}
+                            <span class="badge bg-primary">Nhân viên kho</span>
+                            {% else %}
+                            <span class="badge bg-success">Nhân viên bán hàng</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ staff.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'staff:edit_staff' staff.id %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% if staff.id != request.session.staff_id %}
+                            <form action="{% url 'staff:delete_staff' staff.id %}" method="post" class="d-inline" 
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa nhân viên này?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Chưa có nhân viên nào
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Tổng nhân viên</h5>
+                    <h2 class="text-primary">{{ staff_members|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Admin</h5>
+                    <h2 class="text-danger">{{ admin_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Nhân viên kho</h5>
+                    <h2 class="text-info">{{ warehouse_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Nhân viên bán hàng</h5>
+                    <h2 class="text-success">{{ sales_count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

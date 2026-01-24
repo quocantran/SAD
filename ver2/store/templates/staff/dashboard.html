@@ -1,0 +1,102 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Dashboard - Staff{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h3>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Tổng số sách</h5>
+                <h2>{{ report.total_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Tổng tồn kho</h5>
+                <h2>{{ report.total_stock }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h5 class="card-title">Sắp hết hàng</h5>
+                <h2>{{ report.low_stock_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title">Hết hàng</h5>
+                <h2>{{ report.out_of_stock_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning"></i> Sách sắp hết</h5>
+            </div>
+            <div class="card-body">
+                {% if low_stock_books %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Tên sách</th>
+                            <th>Tồn kho</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in low_stock_books %}
+                        <tr>
+                            <td>{{ book.title }}</td>
+                            <td>
+                                <span class="badge {% if book.stock == 0 %}bg-danger{% else %}bg-warning{% endif %}">
+                                    {{ book.stock }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'staff:import_book' book.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus"></i> Nhập
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">Không có sách nào sắp hết</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Thao tác nhanh</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'staff:add_new_book' %}" class="btn btn-success mb-2 w-100">
+                    <i class="bi bi-plus-circle"></i> Thêm sách mới
+                </a>
+                <a href="{% url 'staff:inventory_list' %}" class="btn btn-primary mb-2 w-100">
+                    <i class="bi bi-boxes"></i> Quản lý tồn kho
+                </a>
+                <a href="{% url 'staff:report' %}" class="btn btn-info w-100">
+                    <i class="bi bi-bar-chart"></i> Xem báo cáo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

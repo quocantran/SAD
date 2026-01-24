@@ -1,0 +1,178 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Đơn hàng #{{ order.id }} - Bookstore Staff{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt"></i> Đơn hàng #{{ order.id }}</h2>
+    <a href="{% url 'staff:order_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Chi tiết sản phẩm -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-box"></i> Sản phẩm</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="text-center">Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td><strong>{{ item.book_title }}</strong></td>
+                            <td class="text-center">{{ item.price|floatformat:0 }} VNĐ</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.get_subtotal|floatformat:0 }} VNĐ</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end">Tạm tính:</td>
+                            <td class="text-end">{{ order.subtotal|floatformat:0 }} VNĐ</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end">Phí vận chuyển:</td>
+                            <td class="text-end">{{ order.shipping_fee|floatformat:0 }} VNĐ</td>
+                        </tr>
+                        <tr class="table-active">
+                            <td colspan="3" class="text-end"><strong>Tổng cộng:</strong></td>
+                            <td class="text-end text-danger fw-bold fs-5">{{ order.total_price|floatformat:0 }} VNĐ</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Thông tin khách hàng -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Thông tin khách hàng</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td width="150">Họ tên:</td>
+                        <td><strong>{{ order.customer.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Email:</td>
+                        <td>{{ order.customer.email }}</td>
+                    </tr>
+                    <tr>
+                        <td>Điện thoại:</td>
+                        <td>{{ order.customer.phone|default:"Chưa cập nhật" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Địa chỉ giao hàng -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Địa chỉ giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ order.shipping_address }}</p>
+            </div>
+        </div>
+
+        {% if order.note %}
+        <!-- Ghi chú -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat-text"></i> Ghi chú từ khách</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ order.note }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <!-- Thông tin đơn hàng -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Thông tin đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td>Mã đơn:</td>
+                        <td><strong>#{{ order.id }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Ngày đặt:</td>
+                        <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Cập nhật:</td>
+                        <td>{{ order.updated_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Trạng thái:</td>
+                        <td>
+                            <span class="badge bg-{{ order.get_status_display_class }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Thanh toán:</td>
+                        <td>{{ order.get_payment_method_display }}</td>
+                    </tr>
+                    <tr>
+                        <td>Vận chuyển:</td>
+                        <td>{{ order.shipping.method_name|default:"Không xác định" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cập nhật trạng thái -->
+        {% if order.status != 'cancelled' %}
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-pencil"></i> Cập nhật trạng thái</h5>
+            </div>
+            <div class="card-body">
+                <form action="{% url 'staff:update_order_status' order.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <select name="status" class="form-select">
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-check-lg"></i> Cập nhật
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="bi bi-x-circle text-danger display-4"></i>
+                <p class="mt-2 mb-0 text-muted">Đơn hàng đã bị hủy</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ - Bookstore{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">Chào mừng đến với Bookstore</h1>
+    <p class="lead">Khám phá kho sách phong phú với nhiều thể loại đa dạng</p>
+    <hr class="my-4">
+    <p>Tìm kiếm và mua sách yêu thích của bạn ngay hôm nay!</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'books:book_list' %}">
+        <i class="bi bi-book"></i> Xem sách ngay
+    </a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-book display-4 text-primary"></i>
+                <h5 class="card-title mt-3">Sách đa dạng</h5>
+                <p class="card-text">Nhiều thể loại sách từ văn học, khoa học đến kinh doanh</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-cart-check display-4 text-success"></i>
+                <h5 class="card-title mt-3">Mua sắm dễ dàng</h5>
+                <p class="card-text">Thêm vào giỏ hàng và thanh toán nhanh chóng</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-truck display-4 text-warning"></i>
+                <h5 class="card-title mt-3">Giao hàng nhanh</h5>
+                <p class="card-text">Giao hàng toàn quốc, nhanh chóng và an toàn</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

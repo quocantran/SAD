@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Chỉnh sửa địa chỉ - Bookstore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-pencil"></i> Chỉnh sửa địa chỉ</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="num" class="form-label">Số nhà <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="num" name="num" 
+                               value="{{ address.num }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="street" class="form-label">Đường <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="street" name="street" 
+                               value="{{ address.street }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="city" class="form-label">Thành phố <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="city" name="city" 
+                               value="{{ address.city }}" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_default" name="is_default"
+                               {% if address.is_default %}checked{% endif %}>
+                        <label class="form-check-label" for="is_default">Đặt làm địa chỉ mặc định</label>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg"></i> Cập nhật
+                        </button>
+                        <a href="{% url 'customers:profile' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

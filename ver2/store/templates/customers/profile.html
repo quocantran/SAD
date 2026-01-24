@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Tài khoản - Bookstore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Thông tin tài khoản</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Họ và tên</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ customer.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" value="{{ customer.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Số điện thoại</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" value="{{ customer.phone|default:'' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Địa chỉ</h5>
+                <a href="{% url 'customers:add_address' %}" class="btn btn-sm btn-success">
+                    <i class="bi bi-plus"></i> Thêm
+                </a>
+            </div>
+            <div class="card-body">
+                {% if addresses %}
+                    <ul class="list-group">
+                    {% for address in addresses %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ address.num }}</strong> {{ address.street }}, {{ address.city }}
+                                {% if address.is_default %}
+                                    <span class="badge bg-primary ms-1">Mặc định</span>
+                                {% endif %}
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                {% if not address.is_default %}
+                                <form action="{% url 'customers:set_default_address' address.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-primary" title="Đặt mặc định">
+                                        <i class="bi bi-star"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'customers:edit_address' address.id %}" class="btn btn-outline-warning" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{% url 'customers:delete_address' address.id %}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa địa chỉ này?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Chưa có địa chỉ nào</p>
+                    <a href="{% url 'customers:add_address' %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus"></i> Thêm địa chỉ đầu tiên
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Đơn hàng gần đây -->
+<div class="card shadow mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-bag"></i> Đơn hàng gần đây</h5>
+        <a href="{% url 'orders:order_list' %}" class="btn btn-sm btn-outline-primary">
+            Xem tất cả
+        </a>
+    </div>
+    <div class="card-body">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.created_at|date:"d/m/Y" }}</td>
+                        <td class="text-danger">{{ order.total_price|floatformat:0 }} VNĐ</td>
+                        <td>
+                            <span class="badge bg-{{ order.get_status_display_class }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Bạn chưa có đơn hàng nào</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - Bookstore{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'books:book_list' %}">Sách</a></li>
+        <li class="breadcrumb-item active">{{ book.title }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="bi bi-book display-1 text-primary"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h2>{{ book.title }}</h2>
+        <p class="lead text-muted">Tác giả: {{ book.author }}</p>
+        
+        {% if book.category %}
+        <p><span class="badge bg-secondary">{{ book.category.type }}</span></p>
+        {% endif %}
+        
+        <h3 class="text-danger my-3">{{ book.price|floatformat:0 }} VNĐ</h3>
+        
+        <p>
+            {% if book.stock > 0 %}
+                <span class="badge bg-success">Còn {{ book.stock }} cuốn</span>
+            {% else %}
+                <span class="badge bg-danger">Hết hàng</span>
+            {% endif %}
+        </p>
+        
+        {% if book.description %}
+        <div class="mt-4">
+            <h5>Mô tả</h5>
+            <p>{{ book.description }}</p>
+        </div>
+        {% endif %}
+        
+        {% if book.stock > 0 %}
+        <form action="{% url 'orders:add_to_cart' book.id %}" method="post" class="mt-4">
+            {% csrf_token %}
+            <div class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label for="quantity" class="form-label mb-0">Số lượng:</label>
+                </div>
+                <div class="col-auto">
+                    <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" max="{{ book.stock }}" style="width: 80px;">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

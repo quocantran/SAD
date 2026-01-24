@@ -1,0 +1,62 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Sách sắp hết - Staff{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-exclamation-triangle text-warning"></i> Sách sắp hết hàng</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-auto">
+                <label for="threshold" class="form-label">Ngưỡng cảnh báo</label>
+                <input type="number" class="form-control" id="threshold" name="threshold" value="{{ threshold }}" min="1">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Lọc</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-warning">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên sách</th>
+                    <th>Tác giả</th>
+                    <th>Tồn kho</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.id }}</td>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td>
+                        {% if book.stock == 0 %}
+                            <span class="badge bg-danger">Hết hàng</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{{ book.stock }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'staff:import_book' book.id %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus"></i> Nhập kho
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Không có sách nào dưới ngưỡng {{ threshold }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Tồn kho - Staff{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-boxes"></i> Quản lý tồn kho</h3>
+    <a href="{% url 'staff:add_new_book' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Thêm sách mới
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên sách</th>
+                    <th>Tác giả</th>
+                    <th>Danh mục</th>
+                    <th>Giá</th>
+                    <th>Tồn kho</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.id }}</td>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.category.type|default:'-' }}</td>
+                    <td>{{ book.price|floatformat:0 }} VNĐ</td>
+                    <td>
+                        {% if book.stock == 0 %}
+                            <span class="badge bg-danger">Hết hàng</span>
+                        {% elif book.stock < 10 %}
+                            <span class="badge bg-warning text-dark">{{ book.stock }}</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ book.stock }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'staff:import_book' book.id %}" class="btn btn-sm btn-primary" title="Nhập kho">
+                                <i class="bi bi-plus"></i>
+                            </a>
+                            <a href="{% url 'staff:edit_book' book.id %}" class="btn btn-sm btn-warning" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger" title="Xóa"
+                                    onclick="confirmDelete({{ book.id }}, '{{ book.title|escapejs }}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Chưa có sách nào</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'includes/pagination.html' %}
+
+<!-- Modal xác nhận xóa -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc muốn xóa sách "<strong id="bookTitle"></strong>"?</p>
+                <p class="text-danger"><small>Hành động này không thể hoàn tác!</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(bookId, bookTitle) {
+    document.getElementById('bookTitle').textContent = bookTitle;
+    document.getElementById('deleteForm').action = "{% url 'staff:delete_book' 0 %}".replace('0', bookId);
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}
